@@ -1,8 +1,6 @@
 # {{ID}} {{TITLE}}
 
-- **Status:** [ ] new
-- **Parent:** {{PARENT_ID or "none"}}
-- **Created:** {{DATE}}
+_Created: {{DATE}}. Status and position are tracked in `TASKS.md`, not here._
 
 ## Notes
 

@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # /docs - review the user documentation
 
+`doc/` is written by Claude for the user, and is also Claude's main reference on how the software works. `.claude/modules/` only complements it.
+
 1. Read all of `doc/` and compare it with the current code.
 2. Check that it is organized into:
    - `doc/user/` - how to use the software as an end user.
@@ -18,5 +20,5 @@ disable-model-invocation: true
    - Duplicated content (keep it in one place and link to it).
    - Pages that are too long (split) or too thin (merge).
    - Broken links.
-4. If `.claude/modules/` repeats something that is now covered in `doc/`, remove it from there.
+4. If `.claude/modules/` repeats something that is now covered in `doc/`, remove it from there. If it has something that belongs in `doc/`, move it.
 5. Commit to `master` with the message `Docs: <short summary>` and push to GitHub. Summarize the changes to the user.

@@ -9,7 +9,7 @@ disable-model-invocation: true
 
 Task: $ARGUMENTS
 
-This skill is interactive. It cannot run unattended: if there is no user to answer, stop and say so.
+This skill is an interactive interview, so it cannot run unattended. If running unattended, do nothing and say so.
 
 ## Model
 
@@ -30,9 +30,10 @@ This should run on Opus or superior.
 
 ## 1. Load context
 
-- Find the task in `TASKS.md` and read `.claude/tasks/<id>.md`. If the ID does not exist, say so and stop.
+- Find the task in `TASKS.md` and read `.claude/tasks/<id>.md`. If the ID does not exist, say so and stop. If the task has no task file yet (e.g. added to `TASKS.md` by hand), create it from `.claude/skills/task/task-template.md` and add the link in `TASKS.md`.
+- If the task is `[x]` (done), ask whether it really needs re-planning. If it is `[!]` (blocked), start by discussing how to unblock it. If it is already `[p]`, review and refine the existing plan instead of starting over.
 - If the task has subtasks, ask whether to plan the parent as a whole or each subtask (each subtask gets its own plan in its own file).
-- Read `.claude/STATUS.md`, the relevant parts of `doc/` and `.claude/modules/`, and the code the task will touch.
+- Read `.claude/STATUS.md`, the relevant parts of `doc/` (the main reference) and `.claude/modules/`, and the code the task will touch.
 
 ## 2. Interview
 
@@ -45,7 +46,7 @@ Discuss the task with the user until the plan is clear. Cover, as needed:
 - Docs that need to change.
 - What is explicitly out of scope.
 
-Ask a few questions at a time, not a long list. Do not ask what you can find out from the code.
+Follow the iterative process above (one question at a time; minor choices in one defaults sheet). Do not ask what you can find out from the code. Follow `.claude/WORKING_AGREEMENT.md`.
 
 If the task turns out to be too big, propose splitting it into subtasks (using the `/task` rules) and plan those instead.
 
@@ -57,7 +58,7 @@ Size: a task is 30-60 minutes of DEVELOP work in one layer (card client, WM, pro
 
 ## 3. Write the plan
 
-Replace the **Plan** section of the task file with: Goal, Approach, Steps, Files affected, Tests, Docs to update, Out of scope. Add the important decisions, with the date, to **Decisions**.
+Replace the **Plan** section of the task file with: Goal, Approach, Steps, Files affected, Tests, Docs to update, Out of scope. Add the important decisions, with the date, to **Decisions**. If the task was blocked and is now unblocked, clear **Blocked**.
 
 The plan must be detailed enough for `/dev` to implement it unattended, without asking questions.
 
@@ -71,7 +72,7 @@ Unresolved decisions go in `.claude/OPEN_QUESTIONS.md`: the question, the provis
 
 ## 4. Update the task
 
-- In `TASKS.md`, set the task to `[p]` and make sure it links to its task file.
+- In `TASKS.md`, set the task to `[p]`.
 - Commit to `master` with the message `<id>: Plan <title>` and push to GitHub.
 
 This skill is authorized to edit tasks as well. (see: /task and /bug)

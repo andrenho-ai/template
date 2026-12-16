@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # /startup - first-time project setup
 
-Run once, right after creating a project from the template.
+Run once, right after creating a project from the template. Interactive: it cannot run unattended.
 
 ## 1. Check the state
 
@@ -28,9 +28,11 @@ Ask, a few questions at a time (use AskUserQuestion where there are clear option
 - `CLAUDE.md`: replace every `{{...}}` placeholder.
 - `.claude/WORKING_AGREEMENT.md`: write the agreed principles; remove the placeholders.
 - `.claude/STATUS.md`: date, and "Project just set up" as the current state.
-- `TASKS.md`: add the initial blocks and tasks following the `/task` rules (IDs, task files). Remove the example comments only if the user wants.
-- `doc/`: create `user/`, `internals/` and `interface/` with an initial page each, if there is anything to say yet.
+- `TASKS.md`: add the initial blocks and tasks following the `/task` rules (immutable IDs starting at `1`, `99` reserved for bugs, a task file for each task, status `[ ]`). Remove the example comments only if the user wants.
+- `doc/`: add an initial page to `user/`, `internals/` and `interface/` if there is anything to say yet, and list them in `doc/README.md`.
 - `README.md`: as decided in step 2.
+
+Do not create `.claude/NEXT.txt`: it is the user's file.
 
 ## 4. Scaffold (only if the user asks)
 

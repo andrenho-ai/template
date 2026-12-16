@@ -1,2 +1,5 @@
 .claude/NEXT.txt
 .claude/logs/
+.claude/QUEUE_REPORT.md
+.claude/DEV.lock
+.claude/TEST.lock

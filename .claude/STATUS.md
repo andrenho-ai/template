@@ -2,11 +2,15 @@
 
 _Last updated: {{DATE}}_
 
-Narrative of where the project is. Next tasks are **not** listed here: they are in `TASKS.md` and `.claude/NEXT.txt`.
+What's done and what's next. Read at the start of every session.
 
-## Where we are
+## Done recently
 
 {{Short summary of the current state of the project.}}
+
+## Next
+
+- {{What should be done next, and why.}}
 
 ## Decisions in progress
 
