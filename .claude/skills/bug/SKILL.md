@@ -1,0 +1,22 @@
+---
+name: bug
+description: Register a bug as a task under the Bugs section (ID 99.x) of TASKS.md, with a task file describing how to reproduce it.
+argument-hint: "[bug description]"
+---
+
+# /bug - register a bug
+
+Bug: $ARGUMENTS
+
+Follow the rules of the `/task` skill (`.claude/skills/task/SKILL.md`), with these differences:
+
+- The task goes under the **Bugs** section, with ID `99.<next free number>`.
+- In the task file's **Notes**, record:
+  - What happens, and what was expected.
+  - Steps to reproduce, if known.
+  - Error messages / logs, if any.
+  - Related task or failing test (`.claude/FAILURES.md`), if any.
+- If the description is too vague to reproduce, ask the user one or two questions first.
+- If the cause is obvious from a quick look at the code, note the suspected location (`file:line`), but do not fix it here: fixing is done with `/dev`.
+
+Commit to `master` with the message `Bug 99.<n>: <title>` and push to GitHub.

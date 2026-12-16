@@ -77,7 +77,9 @@ Other skills:
 
 `.claude/NEXT.txt` contains one item per line: a task ID, a task description, or a command such as `/test` or `/handoff`. The context is cleared between items. Lines starting with `#` are ignored as comments, and when the script reaches a line with `stop`, it does not continue past it. As soon as an item is concluded, it is removed from the file. The file is re-read before every item, so it can be edited while a task is running.
 
-`/analyze` is an interactive interview, so it cannot run unattended: only queue tasks that are already planned (`[p]`). If the script reaches a task that is not planned, it skips it (leaving it in the file), notifies the user, and continues with the next item.
+`/analyze` is an interactive interview, so it cannot run unattended: only queue tasks that are already planned (`[p]`). If the script reaches a task that is not planned, it skips it (leaving it in the file), notifies the user, and continues with the next item. If an item fails, it is left in the file, the user is notified, and the run stops.
+
+Each run is logged to `.claude/logs/` (not committed). By default Claude runs with `--permission-mode auto`; set `CLAUDE_FLAGS` to change it.
 
 Example:
 
@@ -101,6 +103,7 @@ stop
 * `.claude/FAILURES.md` - failed tests from the last `/test` run
 * `.claude/WORKING_AGREEMENT.md` - principles on how to design and implement the work
 * `.claude/modules/` - short notes on each module for Claude: gotchas, invariants, and anything missing from `doc/`. It does not repeat what `doc/` already covers.
+* `.claude/logs/` - logs of unattended runs; not committed
 * `.claude/archive/` - archived information that Claude no longer uses in daily tasks, including old Done tasks
 * `.claude/skills/` - the skills described above
 
