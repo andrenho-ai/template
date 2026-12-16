@@ -6,7 +6,7 @@ What's done and what's next. Read at the start of every session.
 
 ## Done recently
 
-{{Short summary of the current state of the project.}}
+- {{What was completed recently (task IDs and a few words each).}}
 
 ## Next
 

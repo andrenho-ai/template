@@ -4,7 +4,7 @@ _Created: {{DATE}}. Status and position are tracked in `TASKS.md`, not here._
 
 ## Notes
 
-{{What the user asked for, context, constraints, open questions. Written by /task or /bug.}}
+{{What the user asked for, context and constraints. Written by /task or /bug. Open questions go in .claude/OPEN_QUESTIONS.md.}}
 
 ## Plan
 

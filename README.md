@@ -10,6 +10,7 @@ Use the skill `/startup` to set up this project for the first time. It will ask 
 |---|---|
 | `.claude/NEXT.txt` | The user, by hand (the one exception inside `.claude/`) |
 | `TASKS.md` | Mostly through `/task` and `/bug`; `/analyze`, `/dev` and `/handoff` update statuses and move entries; the user can also edit it by hand |
+| `.claude/WORKING_AGREEMENT.md` | The user (same for every project; Claude only proposes changes) |
 | Everything else (`CLAUDE.md`, `.claude/`, `doc/`) | Claude |
 
 ## Tasks
@@ -25,7 +26,7 @@ All tasks are listed in [TASKS.md](TASKS.md). This file is only an index: each e
 
 ### Task IDs
 
-Tasks are numbered hierarchically (`3`, `3.4`, `3.4.5`), optionally with a letter suffix when a task is split (`12.3b` -> `12.3b1`, `12.3b2`), and **IDs are immutable**: once assigned, an ID never changes, even if the task is reordered, moved to another section, or archived. New tasks get the next free number under their parent, and numbers of deleted tasks are never reused. This keeps references from `.claude/NEXT.txt`, task files and commits valid.
+Tasks are numbered hierarchically (`3`, `3.4`, `3.4.5`); a split task gets subtasks one level down (`12.3` -> `12.3.1`, `12.3.2`). **IDs are immutable**: once assigned, an ID never changes, even if the task is reordered, moved to another section, or archived. New tasks get the next free number under their parent, and numbers of deleted tasks are never reused. This keeps references from `.claude/NEXT.txt`, task files and commits valid.
 
 ### Task status
 
@@ -63,7 +64,7 @@ The workflow is `CREATE TASK -> ANALYZE -> DEVELOP -> FULL TEST`:
 
 * `/task` manages tasks and adds new ones to `TASKS.md`, creating the task file with any initial notes. `/bug` does the same, but puts the task under Bugs.
 * `/analyze [task]` plans the task through a discussion/interview with the user. When it is complete, the plan is written to the task file and the task is marked `[p]`.
-* `/dev [tasks...]` implements the tasks, based on their plans (an ID with subtasks means its pending subtasks). After development, the tests related to the task are run and fixed if necessary, and the user docs in `doc/` are updated. Each task is committed directly to `master`, with the task ID in the commit message, and pushed to GitHub. When a task is complete, the user is notified with a brief description of what was implemented.
+* `/dev [items...]` implements tasks, based on their plans (an ID with subtasks means its pending subtasks), or an instruction given in quotes, from the instruction alone. After development, the tests related to the task are run and fixed if necessary, and the user docs in `doc/` are updated. Each task is committed directly to `master`, with the task ID in the commit message, and pushed to GitHub. When a task is complete, `.claude/STATUS.md` is updated and the user is notified with a brief description of what was implemented.
 * `/test` runs the full test battery and notifies the user with the result. Failures are recorded in `.claude/FAILURE.md`, and can be fixed with `/dev failures`.
 
 Other skills:
@@ -75,12 +76,12 @@ All skills that change files commit directly to `master` and push to GitHub.
 
 ## Sessions and locks
 
-Sessions have a type: PLAN (`/task`, `/bug`, `/analyze`), DEVELOP (`/dev`), TEST (`/test`) and DOCUMENTATION (`/docs`, `/handoff`).
+Sessions have a type (a *track*): PLAN (`/task`, `/bug`, `/analyze`), DEVELOP (`/dev`), TEST (`/test`) and DOCUMENTATION (`/docs`, `/handoff`).
 
-* Documents (task files, status, plans, open questions) may be changed by several sessions in parallel.
+* Documents (task files, status, open questions) may be changed by several sessions in parallel.
 * Development is never parallel: it is guarded by `.claude/DEV.lock`. Test runs are guarded by `.claude/TEST.lock`.
 * A lock held by someone else, even one left by a session that ended, is removed only with the user's OK.
-* Failing tests come first: they are fixed before new work starts.
+* Failing tests come first: `/dev` fixes the failures in `.claude/FAILURE.md` before any other work.
 
 See `.claude/WORKING_AGREEMENT.md` for the full rules.
 
@@ -91,17 +92,19 @@ See `.claude/WORKING_AGREEMENT.md` for the full rules.
 `.claude/NEXT.txt` contains one item per line:
 
 * a task ID (`8.10`), or consecutive task IDs joined with `+` (`9.2.2+9.2.3`) to develop them in the same session;
-* an instruction in double quotes (`"fix the ping timeout"`), developed from the instruction alone;
+* `failures`, to fix the failures in `.claude/FAILURE.md`;
+* an instruction (`fix the ping timeout`, with or without double quotes), developed from the instruction alone;
 * a command such as `/test` or `/handoff`, run as-is.
 
-Task IDs and instructions run as `/dev --unattended <item>`, each in a fresh session. Lines starting with `#` are ignored as comments (comments must be on their own line), and when the script reaches a line with `stop`, it does not continue past it. The file is re-read before every item, so it can be edited while a task is running.
+Task IDs, `failures` and instructions run as `/dev --unattended <item>`, each in a fresh session. Lines starting with `#` are ignored as comments (comments must be on their own line), and when the script reaches a line with `stop`, it does not continue past it. The file is re-read before every item, so it can be edited while a task is running.
 
 Nobody answers questions during an unattended run, so **items are skipped instead of stopping the run**:
 
-* A task ID that is not planned (`[p]`) is skipped before starting Claude: `/analyze` is an interactive interview and cannot run unattended.
-* Inside `/dev`, anything that would need the user (a design question, a change outside the plan, tests still failing, ...) makes Claude stash its changes and skip the item. Items that depend on a skipped item are skipped too.
+* A task ID that is not planned (`[p]`) is skipped before starting Claude: `/analyze` is an interactive interview and cannot run unattended. For a task with subtasks, its pending subtasks must be planned. Tasks already done are removed from the queue.
+* Inside `/dev`, anything that would need the user (a design question, a change outside the plan, tests still failing, ...) makes Claude stash its changes, write the question in `.claude/OPEN_QUESTIONS.md`, and skip the item. Items that depend on a skipped item are skipped too.
+* If pushing fails because of a conflict, the commit is kept locally and the item counts as done; the user resolves the conflict.
 
-Claude appends an entry for each item to `.claude/QUEUE_REPORT.md` (not committed): `DONE <hash>` or `SKIPPED: <reason>`, the tests run, decisions and open questions; for a skip, the exact question for the user and the stash name. Items reported as `DONE` (or commands that succeed) are removed from the queue; skipped items stay in it.
+Claude appends an entry for each item to `.claude/QUEUE_REPORT.md` (not committed). The report is started fresh on every run; the previous one is moved to `.claude/logs/`. Each entry has `DONE <hash>` or `SKIPPED: <reason>`, the tests run, decisions and open questions; for a skip, the exact question for the user and the stash name. Items reported as `DONE` (or commands that succeed) are removed from the queue; skipped items stay in it.
 
 Notifications are sent through `scripts/notify-slack.sh`: `/dev` sends one when it completes (or skips) an item, with a brief description of what was implemented, and `/test` sends one with the test result. The script also notifies when it skips an item itself (task not planned, or no report from Claude).
 
@@ -115,7 +118,8 @@ Example:
 # 3.2.1 is not planned yet ([ ]): it will be skipped, and the user notified
 3.2.1
 9.2.2+9.2.3
-"fix the ping timeout"
+fix the ping timeout
+failures
 /test
 stop
 /handoff
@@ -130,10 +134,10 @@ stop
 * `.claude/tasks/` - one file per task: notes, plan and decisions
 * `.claude/STATUS.md` - what's done and what's next, plus decisions in progress and blockers. Read at the start of every session.
 * `.claude/FAILURE.md` - failed tests from the last `/test` run
-* `.claude/OPEN_QUESTIONS.md` - unresolved decisions: the question, the provisional choice, and where it lives in the code/tests
-* `.claude/QUEUE_REPORT.md` - report of unattended runs; not committed
+* `.claude/OPEN_QUESTIONS.md` - unresolved decisions, the single place for open questions: the question, the provisional choice, and where it lives in the code/tests
+* `.claude/QUEUE_REPORT.md` - report of the current/last unattended run; not committed (older ones are in `.claude/logs/`)
 * `.claude/DEV.lock`, `.claude/TEST.lock` - locks for development and test runs; not committed
-* `.claude/WORKING_AGREEMENT.md` - principles on how to design and implement the work
+* `.claude/WORKING_AGREEMENT.md` - the user's principles on how to design and implement the work, the same for every project
 * `.claude/modules/` - short notes on each module for Claude: gotchas, invariants, and anything missing from `doc/`. It does not repeat what `doc/` already covers.
 * `.claude/logs/` - logs of unattended runs; not committed
 * `.claude/archive/` - archived information that Claude no longer uses in daily tasks, including old Done tasks

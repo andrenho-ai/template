@@ -16,7 +16,7 @@ Follow the rules of the `/task` skill (`.claude/skills/task/SKILL.md`): immutabl
   - Steps to reproduce, if known.
   - Error messages / logs, if any.
   - Related task or failing test (`.claude/FAILURE.md`), if any.
-- If the description is too vague to reproduce, ask the user one or two questions first. If running unattended (see `CLAUDE.md`), do not ask: list the open questions in **Notes**.
+- If the description is too vague to reproduce, ask the user one or two questions first. If running unattended (see `CLAUDE.md`), do not ask: put the open questions in `.claude/OPEN_QUESTIONS.md`.
 - If the cause is obvious from a quick look at the code, note the suspected location (`file:line`), but do not fix it here: fixing is done with `/analyze` and `/dev`, like any other task.
 
 Commit to `master` with the message `99.<n>: Register bug <title>` and push to GitHub.

@@ -27,7 +27,7 @@ Check the model: Sonnet or Haiku are fine. Haiku is preferred. If this session r
 
 ## Task IDs
 
-- IDs are hierarchical (`3`, `3.4`, `3.4.5`), optionally with a letter suffix when splitting (`12.3b` -> `12.3b1`, `12.3b2`), and **immutable**: once assigned, an ID never changes, even if the task is reordered, moved to another section or parent, or archived. They are referenced from `.claude/NEXT.txt`, task files and commit messages.
+- IDs are hierarchical numbers separated by dots (`3`, `3.4`, `3.4.5`); a split task gets subtasks one level down (`12.3` -> `12.3.1`, `12.3.2`). IDs are **immutable**: once assigned, an ID never changes, even if the task is reordered, moved to another section or parent, or archived. They are referenced from `.claude/NEXT.txt`, task files and commit messages.
 - **Never reuse a number**, not even of a deleted task. To find the next free number under a parent, check `TASKS.md`, every file in `.claude/tasks/`, and `.claude/archive/` (including `.claude/archive/TASKS_DONE.md` and `.claude/archive/tasks/`). The next number is one more than the highest ever used under that parent.
 - A new top-level block gets the next free top-level number, skipping `99`, which is reserved for bugs.
 - Tasks in **Far Future** are numbered the same way: under the block they belong to, or as a new top-level number.
@@ -43,7 +43,7 @@ Check the model: Sonnet or Haiku are fine. Haiku is preferred. If this session r
 
 ## Unattended mode
 
-If running unattended (see `CLAUDE.md`), do not ask questions: record what is known, list the open questions in the task file's **Notes**, and continue.
+If running unattended (see `CLAUDE.md`), do not ask questions: record what is known in the task file, put the open questions in `.claude/OPEN_QUESTIONS.md`, and continue.
 
 ## Other
 

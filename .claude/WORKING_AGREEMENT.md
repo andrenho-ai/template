@@ -18,8 +18,7 @@ Hobby projects. Working with Claude has two goals:
 
 ## Parallel sessions and locks
 - **Documents** (specs, design notes, roadmap, status, decisions, open questions, plans) may be
-  changed by any number of sessions in parallel, but only by PLAN and DOCUMENTATION sessions,
-  plus the narrow exceptions in the other tracks' skills.
+  changed by any number of sessions in parallel.
 - **Development** (changing code, programs, tests or build files) is never parallel: it is
   guarded by `.claude/DEV.lock`.
 - A lock someone else holds, even one left by a session that ended, is removed only with my OK.

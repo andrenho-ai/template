@@ -52,7 +52,7 @@ If the task turns out to be too big, propose splitting it into subtasks (using t
 
 Size: a task is 30-60 minutes of DEVELOP work in one layer (each layer is its own
   subtask), ending in one tested commit. Split anything bigger
-  into numbered subtasks (12.3b -> 12.3b1, 12.3b2, ...), each buildable and testable alone.
+  into numbered subtasks (12.3 -> 12.3.1, 12.3.2, ...), each buildable and testable alone.
   Also split a plan longer than about 200 lines or one expected to change more than about
   1,500 lines of code.
 

@@ -16,4 +16,4 @@ disable-model-invocation: true
 5. Notify me: run `scripts/notify-slack.sh "*Tests* <passed> passed, <failed> failed<, and the names of the failing tests, if any>"`.
 6. Report the summary to the user.
 
-Take `.claude/TEST.lock` before running (write the date in it) and delete it at the end. If someone else holds it, wait up to 30 minutes, then stop and say so.
+Take `.claude/TEST.lock` before running (write the date in it) and delete it at the end. If someone else holds it, wait up to 30 minutes, checking every few minutes, then stop and say so.
