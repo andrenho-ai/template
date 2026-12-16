@@ -7,13 +7,14 @@ disable-model-invocation: true
 
 # /analyze - plan a task
 
+## Track and model
+
+- **Track:** PLAN.
+- **Model:** Opus or above. If this session runs another model, say so in one line and suggest `/model opus`; don't block. The plan recommends the model for `/dev` (see step 3).
+
 Task: $ARGUMENTS
 
 This skill is an interactive interview, so it cannot run unattended. If running unattended, do nothing and say so.
-
-## Model
-
-This should run on Opus or superior.
 
 ## Iterative process
 - Work iteratively: make something work first, refine later -- propose new tasks if necessary.
@@ -58,7 +59,7 @@ Size: a task is 30-60 minutes of DEVELOP work in one layer (each layer is its ow
 
 ## 3. Write the plan
 
-Replace the **Plan** section of the task file with: Goal, Approach, Steps, Files affected, Tests, Docs to update, Out of scope. Add the important decisions, with the date, to **Decisions**. If the task was blocked and is now unblocked, clear **Blocked**.
+Replace the **Plan** section of the task file with: Goal, Approach, Steps, Files affected, Tests, Docs to update, Out of scope, Model. **Model** is the model recommended for `/dev`, on its own line as one of `opus`, `sonnet` or `haiku`, with a short reason (e.g. Haiku for a mechanical change, Sonnet for typical work, Opus for a tricky design or a large refactor). Add the important decisions, with the date, to **Decisions**. If the task was blocked and is now unblocked, clear **Blocked**.
 
 The plan must be detailed enough for `/dev` to implement it unattended, without asking questions.
 

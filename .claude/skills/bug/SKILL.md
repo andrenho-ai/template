@@ -6,6 +6,11 @@ argument-hint: "[bug description]"
 
 # /bug - register a bug
 
+## Track and model
+
+- **Track:** DOC.
+- **Model:** Haiku preferred, Sonnet if needed (same rule as `/task`).
+
 Bug: $ARGUMENTS
 
 Follow the rules of the `/task` skill (`.claude/skills/task/SKILL.md`): immutable IDs that are never reused, one task file per task created from the template, status `[ ]`, the line format with the link to the task file. The differences:

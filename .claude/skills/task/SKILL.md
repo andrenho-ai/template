@@ -6,13 +6,14 @@ argument-hint: "[what to do, e.g. 'add password reset under 3']"
 
 # /task - manage tasks
 
+## Track and model
+
+- **Track:** DOC.
+- **Model:** Haiku preferred, Sonnet if needed. If this session runs another model, say so in one line and suggest `/model haiku` (or `/model sonnet`); don't block. On Haiku, a hard task (many documents at once, cross-references to rework, wording that needs judgment) waits for Sonnet: say so, ask for `/model sonnet`, and do not start it until the switch is made.
+
 Arguments: $ARGUMENTS
 
 If no arguments were given, show a short summary of `TASKS.md` (pending blocks, counts by status, bugs) and ask what to do.
-
-## Model
-
-Check the model: Sonnet or Haiku are fine. Haiku is preferred. If this session runs another one, say so in one line and suggest /model sonnet (or /model haiku); don't block. On Haiku, a hard task (many documents at once, cross-references to rework, wording that needs judgment) waits for Sonnet: say so, ask for /model sonnet, and do not start it until the switch is made.
 
 ## Rules
 

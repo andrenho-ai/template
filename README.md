@@ -71,12 +71,28 @@ Other skills:
 
 * `/handoff` updates any pending documentation. It is meant to be used at the end of a large session. It also moves things that are no longer relevant (including old Done tasks) to `.claude/archive/`.
 * `/docs` reviews and reorganizes the user documentation in `doc/`.
+* `/help-dev` lists all the skills, with their track and model.
 
 All skills that change files commit directly to `master` and push to GitHub.
 
+### Tracks and models
+
+| Skill | Track | Model |
+|---|---|---|
+| `/startup` | STARTUP | Opus or above |
+| `/task`, `/bug` | DOC | Haiku preferred, Sonnet if needed |
+| `/analyze` | PLAN | Opus or above; the plan recommends a model for `/dev` |
+| `/dev` | DEVELOP | The model recommended in the task's plan (Sonnet for `failures` and instructions) |
+| `/test` | TEST | Haiku |
+| `/handoff` | DOC | Sonnet |
+| `/docs` | DOC | Opus or Sonnet |
+| `/help-dev` | - | Any (Haiku is enough) |
+
+Each skill checks the model it runs on; if it is not the recommended one, it says so and suggests the `/model` switch, without blocking. In unattended runs, `unattended.sh` passes the recommended model to Claude.
+
 ## Sessions and locks
 
-Sessions have a type (a *track*): PLAN (`/task`, `/bug`, `/analyze`), DEVELOP (`/dev`), TEST (`/test`) and DOCUMENTATION (`/docs`, `/handoff`).
+Sessions have a type (a *track*): STARTUP (`/startup`), PLAN (`/analyze`), DEVELOP (`/dev`), TEST (`/test`) and DOC (`/task`, `/bug`, `/handoff`, `/docs`).
 
 * Documents (task files, status, open questions) may be changed by several sessions in parallel.
 * Development is never parallel: it is guarded by `.claude/DEV.lock`. Test runs are guarded by `.claude/TEST.lock`.

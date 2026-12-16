@@ -19,6 +19,8 @@ _Not analyzed yet. Run `/analyze {{ID}}`._
 ### Tests
 ### Docs to update
 ### Out of scope
+### Model
+sonnet - reason
 -->
 
 ## Decisions

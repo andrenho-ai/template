@@ -7,6 +7,11 @@ disable-model-invocation: true
 
 # /dev - implement tasks
 
+## Track and model
+
+- **Track:** DEVELOP.
+- **Model:** The model recommended in the task's plan (**Model** in the task file). Interactive: if this session runs another model, say so in one line and suggest the `/model` switch; don't block. If several tasks recommend different models, use the strongest. For `failures` and instructions with no task file: Sonnet. Unattended: `unattended.sh` picks the model.
+
 Arguments: $ARGUMENTS
 
 If $ARGUMENTS starts with `--unattended`, follow the Unattended section below as well. If $ARGUMENTS is empty, make this session a DEVELOP session: changing code, programs, tests and build files. Follow this skill for the rest of the session and never act outside it. Never parallel. (The master .claude/WORKING_AGREEMENT.md is already loaded by CLAUDE.md.)

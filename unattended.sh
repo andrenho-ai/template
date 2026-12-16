@@ -21,6 +21,10 @@
 #   - Commands run as-is; they are removed from the queue if they exit 0.
 #   - The file is re-read before every item, so it can be edited during a run.
 #   - The driver holds .claude/DEV.lock for the whole run.
+#   - Model: for tasks, the one recommended in the plan (### Model in the task
+#     file; the strongest one for '+' items and tasks with subtasks); Sonnet
+#     for 'failures' and instructions; Haiku for /test; Sonnet for other
+#     commands.
 #
 # Environment:
 #   CLAUDE_FLAGS  extra flags for claude (default: --permission-mode auto)
@@ -66,6 +70,24 @@ remove_from_queue() {
     awk -v item="$1" '!done && $0 == item { done = 1; next } { print }' "$QUEUE" > "$tmp" \
         && cat "$tmp" > "$QUEUE"
     rm -f "$tmp"
+}
+
+# Prints the strongest model (opus > sonnet > haiku) recommended in the task
+# files of the given task IDs and their subtasks, or sonnet if none is found.
+task_model() {
+    local id f m best=0
+    for id in "$@"; do
+        for f in ".claude/tasks/$id.md" .claude/tasks/"$id".*.md; do
+            [[ -f "$f" ]] || continue
+            m=$(awk '/^### Model/ { getline; print tolower($1); exit }' "$f")
+            case "$m" in
+                opus*)   (( best < 3 )) && best=3 ;;
+                sonnet*) (( best < 2 )) && best=2 ;;
+                haiku*)  (( best < 1 )) && best=1 ;;
+            esac
+        done
+    done
+    case $best in 3) echo opus ;; 1) echo haiku ;; *) echo sonnet ;; esac
 }
 
 # Prints the status markers of the subtasks of task $1 that are not done.
@@ -142,9 +164,10 @@ while true; do
 
     # Commands (/test, /handoff, ...) run as-is.
     if [[ "$t" == /* ]]; then
-        log "Running: $t"
+        case "$t" in /test*) model=haiku ;; *) model=sonnet ;; esac
+        log "Running: $t (model: $model)"
         # shellcheck disable=SC2086
-        if claude -p "$t" $CLAUDE_FLAGS 2>&1 | tee -a "$LOG"; [[ ${PIPESTATUS[0]} -eq 0 ]]; then
+        if claude -p "$t" --model "$model" $CLAUDE_FLAGS 2>&1 | tee -a "$LOG"; [[ ${PIPESTATUS[0]} -eq 0 ]]; then
             remove_from_queue "$item"; n_done=$((n_done + 1))
             log "Done: $t"
         else
@@ -176,17 +199,18 @@ while true; do
             continue
         fi
         arg="$t"
+        model=$(task_model "${ids[@]}")
     elif [[ "$t" == "failures" || "$t" == \"*\" ]]; then
-        arg="$t"
+        arg="$t"; model=sonnet
     else
-        arg="\"$t\""    # instruction without quotes
+        arg="\"$t\""; model=sonnet    # instruction without quotes
     fi
 
     prompt="/dev --unattended $arg"
     start_line=$(wc -l < "$REPORT")
-    log "Running: $prompt"
+    log "Running: $prompt (model: $model)"
     # shellcheck disable=SC2086
-    claude -p "$prompt" $CLAUDE_FLAGS 2>&1 | tee -a "$LOG"
+    claude -p "$prompt" --model "$model" $CLAUDE_FLAGS 2>&1 | tee -a "$LOG"
     result=$(report_result "$t" "$start_line")
 
     if [[ "$result" == DONE* ]]; then

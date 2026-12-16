@@ -6,6 +6,11 @@ disable-model-invocation: true
 
 # /docs - review the user documentation
 
+## Track and model
+
+- **Track:** DOC.
+- **Model:** Opus or Sonnet. If this session runs another model, say so in one line and suggest `/model sonnet`; don't block.
+
 `doc/` is written by Claude for the user, and is also Claude's main reference on how the software works. `.claude/modules/` only complements it.
 
 1. Read all of `doc/` and compare it with the current code.

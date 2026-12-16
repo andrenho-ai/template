@@ -6,6 +6,11 @@ disable-model-invocation: true
 
 # /test - full test battery
 
+## Track and model
+
+- **Track:** TEST.
+- **Model:** Haiku. If this session runs another model, say so in one line and suggest `/model haiku`; don't block.
+
 1. Run the full test suite with the command in `CLAUDE.md` (and any other checks it lists: build, lint, type check).
 2. Overwrite `.claude/FAILURE.md`, following the format commented in that file:
    - Header with the date and time, the command run, and the counts (passed / failed / skipped).

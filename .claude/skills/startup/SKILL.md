@@ -6,6 +6,11 @@ disable-model-invocation: true
 
 # /startup - first-time project setup
 
+## Track and model
+
+- **Track:** STARTUP.
+- **Model:** Opus or above. If this session runs another model, say so in one line and suggest `/model opus`; don't block.
+
 Run once, right after creating a project from the template. Interactive: it cannot run unattended.
 
 ## 1. Check the state

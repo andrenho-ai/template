@@ -6,6 +6,11 @@ disable-model-invocation: true
 
 # /handoff - end of session
 
+## Track and model
+
+- **Track:** DOC.
+- **Model:** Sonnet. If this session runs another model, say so in one line and suggest `/model sonnet`; don't block.
+
 Meant for the end of a large session, so the next session (with a fresh context) can pick up where this one left off.
 
 1. **Status:** update `.claude/STATUS.md`: what's done and what's next, plus decisions in progress, blockers and context worth knowing.
