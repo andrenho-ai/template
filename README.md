@@ -1,48 +1,109 @@
-# New AI project template 
+# New AI project template
 
 Template for new AI projects.
 
-Use the skill `/startup` to setup this project for the first time. It'll go through the information that is required.
+Use the skill `/startup` to set up this project for the first time. It will ask for the information it needs.
+
+## Who edits what
+
+| File | Edited by |
+|---|---|
+| `.claude/NEXT.txt` | The user, by hand (the one exception inside `.claude/`) |
+| `TASKS.md` | Mostly through `/task` and `/bug`; the user can also edit it by hand |
+| Everything else (`CLAUDE.md`, `.claude/`, `doc/`) | Claude |
+
+## Tasks
+
+All tasks are listed in [TASKS.md](TASKS.md). This file is only an index: each entry has an ID, a short title, a status and, once planned, a link to its task file. Every other detail about a task lives in its task file (see below).
+
+`TASKS.md` has four sections:
+
+1. **Pending** - work to be done, organized in blocks (superfeatures). Tasks can be divided into subtasks (and sub-subtasks, etc.).
+2. **Bugs** - known bugs, added with `/bug`. All bugs live under the reserved top-level number `99` (`99.1`, `99.2`, ...), so they stay separate from feature blocks.
+3. **Far Future** - ideas that are not planned yet.
+4. **Done** - completed tasks. Tasks are moved here automatically when completed, and `/handoff` periodically moves old entries to `.claude/archive/`.
+
+### Task IDs
+
+Tasks are numbered hierarchically (`3`, `3.4`, `3.4.5`), and **IDs are immutable**: once assigned, an ID never changes, even if the task is reordered, moved to another section, or archived. New tasks get the next free number under their parent, and numbers of deleted tasks are never reused. This keeps references from `.claude/NEXT.txt`, task files and commits valid.
+
+### Task status
+
+Each task carries a status marker:
+
+| Marker | Meaning |
+|---|---|
+| `[ ]` | New - created, not analyzed yet |
+| `[p]` | Planned - `/analyze` is complete and the task file has a plan |
+| `[x]` | Done |
+| `[!]` | Blocked - the reason is in the task file |
+
+Example:
+
+```markdown
+## Pending
+
+### 3. User accounts
+- [p] 3.1 Sign-up form → [task](.claude/tasks/3.1.md)
+- [ ] 3.2 Password reset
+  - [ ] 3.2.1 Reset email template
+  - [!] 3.2.2 Rate limiting → [task](.claude/tasks/3.2.2.md)
+
+## Bugs
+- [ ] 99.1 Login fails with uppercase emails
+```
+
+### Task files
+
+Each task has one file, `.claude/tasks/<id>.md`, which holds everything about it: the notes collected when the task was created, the plan written by `/analyze`, and any decisions made during development.
 
 ## Workflow
 
-All pending tasks are stored in [TASKS.md](TASKS.md). It's organized in blocks (superfeatures), and tasks can be divided in subtasks (and subsubtasks, etc). The task can be in one of three blocks in this file: pending, far future, and done. They are moved to "Done" automatically when completed.
+The workflow is `CREATE TASK -> ANALYZE -> DEVELOP -> FULL TEST`:
 
-Workflow is `CREATE TASK -> ANALYZE -> DEVELOP -> FULL TEST`. Each feature go through these tracks:
+* `/task` manages tasks and adds new ones to `TASKS.md`, creating the task file with any initial notes. `/bug` does the same, but puts the task under Bugs.
+* `/analyze [task]` plans the task through a discussion/interview with the user. When it is complete, the plan is written to the task file and the task is marked `[p]`.
+* `/dev [tasks...]` implements the tasks, based on their plans. After development, the tests related to the task are run and fixed if necessary, and the user docs in `doc/` are updated. Every change is committed directly to `master`, with the task ID in the commit message.
+* `/test` runs the full test battery. Failures are recorded in `.claude/FAILURES.md`, and can be fixed in a `/dev` session.
 
-`/task` skill is used to manage and add new tasks to the [TASKS.md](TASKS.md) file. `/bug` is similar but automatically but the task under "Bugs".
+Other skills:
 
-`/analyze [task]` skill is used to plan the task. Once the discussion/interview is completed, a plan file is created under `.claude/plans/`, and a link to the plan is added in the TASKS file.
-
-`/dev [tasks...]` skill is used to implement the tasks, based on the plan. After development, tests related to the task are executed, and fixed if necessary. After that, the user docs in `/docs` are updated based on latest development.
-
-`/test` will run a full test battery. Failures are registered in [.claude/FAILURES.md](.claude/FAILURES.md), and can be fixed with a `/dev` session.
-
-`/handoff` will update any pending documentation -- it's supposed to be used at the end of large session. It'll also move things no longer relevant to archive files.
-
-`/docs` will automatically review and organize user documentation in `doc/`.
+* `/handoff` updates any pending documentation. It is meant to be used at the end of a large session. It also moves things that are no longer relevant (including old Done tasks) to `.claude/archive/`.
+* `/docs` reviews and reorganizes the user documentation in `doc/`.
 
 ## Unattended work
 
-`./unattended.sh` can be used for running unattended work. It will run the file `.claude/NEXT.txt` and execute all tasks described in this document. 
+`./unattended.sh` runs work unattended, using the queue in `.claude/NEXT.txt`. This file is local to each machine and is not committed (it is listed in `.gitignore`).
 
-It contain one task per line, it could be a task number, a task description, or a command such as `/test` or `/handoff`. It'll clear the context between each task. It will ignore comments starting with `#`, and if finds `stop` will not continue after that. As soon as a task is concluded, it is removed from this file. It'll read the file again before every task, so the file can be edited while a task is running.
+`.claude/NEXT.txt` contains one item per line: a task ID, a task description, or a command such as `/test` or `/handoff`. The context is cleared between items. Lines starting with `#` are ignored as comments, and when the script reaches a line with `stop`, it does not continue past it. As soon as an item is concluded, it is removed from the file. The file is re-read before every item, so it can be edited while a task is running.
+
+`/analyze` is an interactive interview, so it cannot run unattended: only queue tasks that are already planned (`[p]`). If the script reaches a task that is not planned, it skips it (leaving it in the file), notifies the user, and continues with the next item.
+
+Example:
+
+```
+# tonight
+3.1
+3.2.1
+/test
+stop
+/handoff
+```
 
 ## Files
 
-All claude-related files are in `.claude/`, except for `CLAUDE.md` and `TASKS.md`. These files are usually meant for Claude and not for user edition.
+* `CLAUDE.md` - entry point for Claude; imports `.claude/WORKING_AGREEMENT.md`
+* `TASKS.md` - task index (see above)
+* `doc/` - user documentation (see below)
+* `.claude/NEXT.txt` - unattended work queue, edited by the user; not committed (see above)
+* `.claude/tasks/` - one file per task: notes, plan and decisions
+* `.claude/STATUS.md` - narrative of where the project is: decisions in progress, blockers and context. It does not list next tasks; that is what `TASKS.md` and `.claude/NEXT.txt` are for.
+* `.claude/FAILURES.md` - failed tests from the last `/test` run
+* `.claude/WORKING_AGREEMENT.md` - principles on how to design and implement the work
+* `.claude/modules/` - short notes on each module for Claude: gotchas, invariants, and anything missing from `doc/`. It does not repeat what `doc/` already covers.
+* `.claude/archive/` - archived information that Claude no longer uses in daily tasks, including old Done tasks
+* `.claude/skills/` - the skills described above
 
-* `CLAUDE.md` - entry point for Claude
-* `.claude/archive/` - archived information no longer used by Claude on daily tasks
-* `.claude/FAILURE.md` - failed tests in the last run
-* `.claude/STATUS.md` - keeps track of "Where we are" and "what we should do next"
-* `.claude/TASK_NOTES.md` - `TASKS.md` contains a brief task description, any additional detail goes into this file
-* `.claude/UNATTENDED_QUEUE.md` - describes to the user how to manage and run the unattended queue
-* `.claude/WORKING_AGREEMENT.md` - principles on how to design and implement the work, should be read by CLAUDE.md
-* `.claude/modules/` - a description of each one of the modules for benefit of Claude
-* `.claude/plans/` - plans for upcoming work, created on an `/analyze` section
-* `.claude/skills/` - skills, described above
+Claude can create other files in the `.claude/` directory that are not in this list.
 
-Claude can create other files not in this list in `.claude` directory.
-
-The directory `doc/` contain Claude-generated documentation for the user benefit: description of (1) how to use the software for the final user, (2) internals, and (3) interface documentation. This documentation can and should be used by Claude itself to understand how the software works.
+The `doc/` directory contains Claude-generated documentation for the user: (1) how to use the software as an end user, (2) internals, and (3) interface documentation. Claude itself can and should use this documentation to understand how the software works; it is the main reference, and `.claude/modules/` only complements it.
