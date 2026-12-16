@@ -50,8 +50,8 @@ Follow the iterative process above (one question at a time; minor choices in one
 
 If the task turns out to be too big, propose splitting it into subtasks (using the `/task` rules) and plan those instead.
 
-Size: a task is 30-60 minutes of DEVELOP work in one layer (card client, WM, program, PC
-  script, ... each is its own subtask), ending in one tested commit. Split anything bigger
+Size: a task is 30-60 minutes of DEVELOP work in one layer (each layer is its own
+  subtask), ending in one tested commit. Split anything bigger
   into numbered subtasks (12.3b -> 12.3b1, 12.3b2, ...), each buildable and testable alone.
   Also split a plan longer than about 200 lines or one expected to change more than about
   1,500 lines of code.

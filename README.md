@@ -63,8 +63,8 @@ The workflow is `CREATE TASK -> ANALYZE -> DEVELOP -> FULL TEST`:
 
 * `/task` manages tasks and adds new ones to `TASKS.md`, creating the task file with any initial notes. `/bug` does the same, but puts the task under Bugs.
 * `/analyze [task]` plans the task through a discussion/interview with the user. When it is complete, the plan is written to the task file and the task is marked `[p]`.
-* `/dev [tasks...]` implements the tasks, based on their plans (an ID with subtasks means its pending subtasks). After development, the tests related to the task are run and fixed if necessary, and the user docs in `doc/` are updated. Each task is committed directly to `master`, with the task ID in the commit message, and pushed to GitHub.
-* `/test` runs the full test battery. Failures are recorded in `.claude/FAILURE.md`, and can be fixed with `/dev failures`.
+* `/dev [tasks...]` implements the tasks, based on their plans (an ID with subtasks means its pending subtasks). After development, the tests related to the task are run and fixed if necessary, and the user docs in `doc/` are updated. Each task is committed directly to `master`, with the task ID in the commit message, and pushed to GitHub. When a task is complete, the user is notified with a brief description of what was implemented.
+* `/test` runs the full test battery and notifies the user with the result. Failures are recorded in `.claude/FAILURE.md`, and can be fixed with `/dev failures`.
 
 Other skills:
 
@@ -103,7 +103,7 @@ Nobody answers questions during an unattended run, so **items are skipped instea
 
 Claude appends an entry for each item to `.claude/QUEUE_REPORT.md` (not committed): `DONE <hash>` or `SKIPPED: <reason>`, the tests run, decisions and open questions; for a skip, the exact question for the user and the stash name. Items reported as `DONE` (or commands that succeed) are removed from the queue; skipped items stay in it.
 
-Notifications are sent through `scripts/notify-slack.sh` (set `SLACK_WEBHOOK_URL` in the environment): one per item from Claude, one for each item the script skips itself, and a summary at the end of the run.
+Notifications are sent through `scripts/notify-slack.sh`: `/dev` sends one when it completes (or skips) an item, with a brief description of what was implemented, and `/test` sends one with the test result. The script also notifies when it skips an item itself (task not planned, or no report from Claude).
 
 Each run is logged to `.claude/logs/` (not committed). By default Claude runs with `--permission-mode auto`; set `CLAUDE_FLAGS` to change it.
 

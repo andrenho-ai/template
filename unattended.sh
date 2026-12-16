@@ -156,4 +156,4 @@ while true; do
     fi
 done
 
-notify "Unattended run finished: $n_done done, $n_skipped skipped. See $REPORT."
+log "Unattended run finished: $n_done done, $n_skipped skipped. See $REPORT."

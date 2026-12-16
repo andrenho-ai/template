@@ -13,6 +13,7 @@ disable-model-invocation: true
    - If everything passed, write "No failures recorded."
 3. Do **not** fix anything: failures are fixed in a `/dev` session (`/dev failures`, or `failures` as a line in `.claude/NEXT.txt`). Do not create tasks or bugs for them unless the user asks.
 4. Commit `.claude/FAILURE.md` to `master` with the message `Test run: <n> failures` and push to GitHub.
-5. Report the summary to the user.
+5. Notify me: run `scripts/notify-slack.sh "*Tests* <passed> passed, <failed> failed<, and the names of the failing tests, if any>"`.
+6. Report the summary to the user.
 
 Take `.claude/TEST.lock` before running (write the date in it) and delete it at the end. If someone else holds it, wait up to 30 minutes, then stop and say so.
