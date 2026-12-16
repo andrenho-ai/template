@@ -11,6 +11,23 @@ Task: $ARGUMENTS
 
 This skill is interactive. It cannot run unattended: if there is no user to answer, stop and say so.
 
+## Model
+
+This should run on Opus or superior.
+
+## Iterative process
+- Work iteratively: make something work first, refine later -- propose new tasks if necessary.
+- For every important request, interview me **one question at a time** before acting, or group related/small questions.
+- Each interview question starts with a short background: what the thing is and why it's being asked.
+- Only major decisions (interfaces, module structure, infrastructure, new dependencies) get a
+  question of their own, one at a time.
+- Minor and medium choices go in **one defaults sheet** at the end of the interview: numbered
+  items with my pick, so Andre answers "ok" or "change 3 to ...". Each item gets one line of
+  background, not a paragraph. (Each turn resends the whole context, so fewer turns save tokens.)
+- Prefer asking me over deciding yourself on anything major.
+- When the interview is over, say so explicitly (e.g. "No more questions, writing the plan
+  now.") so I know I can step away.
+
 ## 1. Load context
 
 - Find the task in `TASKS.md` and read `.claude/tasks/<id>.md`. If the ID does not exist, say so and stop.
@@ -32,13 +49,29 @@ Ask a few questions at a time, not a long list. Do not ask what you can find out
 
 If the task turns out to be too big, propose splitting it into subtasks (using the `/task` rules) and plan those instead.
 
+Size: a task is 30-60 minutes of DEVELOP work in one layer (card client, WM, program, PC
+  script, ... each is its own subtask), ending in one tested commit. Split anything bigger
+  into numbered subtasks (12.3b -> 12.3b1, 12.3b2, ...), each buildable and testable alone.
+  Also split a plan longer than about 200 lines or one expected to change more than about
+  1,500 lines of code.
+
 ## 3. Write the plan
 
 Replace the **Plan** section of the task file with: Goal, Approach, Steps, Files affected, Tests, Docs to update, Out of scope. Add the important decisions, with the date, to **Decisions**.
 
 The plan must be detailed enough for `/dev` to implement it unattended, without asking questions.
 
+- Write tests from the use cases / business rules I give. Look actively for corner cases;
+  when the right behavior isn't clear, ask me.
+- If I don't have an answer yet, don't block: pick a reasonable provisional behavior and
+  record it as an open question.
+
+Unresolved decisions go in `.claude/OPEN_QUESTIONS.md`: the question, the provisional
+  choice, and where it lives in the code/tests. Remove entries once I decide.
+
 ## 4. Update the task
 
 - In `TASKS.md`, set the task to `[p]` and make sure it links to its task file.
 - Commit to `master` with the message `<id>: Plan <title>` and push to GitHub.
+
+This skill is authorized to edit tasks as well. (see: /task and /bug)
