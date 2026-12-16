@@ -176,9 +176,11 @@ report_result() {
 }
 
 [ -n "$(next_item)" ] || die "$NEXT is missing or empty: write the items there, one per line"
-if [ -e "$LOCK" ]; then
+# Take the lock first, atomically (noclobber), so two drivers started together can't both run.
+if ! ( set -o noclobber; echo "Unattended queue (driver $$), items from $NEXT. Started $(date -Iseconds)" > "$LOCK" ) 2>/dev/null; then
     die "$LOCK exists; it is removed only with the user's OK: $(cat "$LOCK")"
 fi
+trap 'rm -f "$LOCK"' EXIT
 if [ -n "$(git status --porcelain)" ]; then
     die "the working tree is dirty; commit or stash it first:
 $(git status --short)"
@@ -225,7 +227,7 @@ PROMPT
 $out
 Start with --no-deps to skip the check."
     printf '%s\n' "$list" > "$NEXT.tmp" && mv "$NEXT.tmp" "$NEXT"
-    printf '%s\n' "$out" | awk '/^END LIST$/ { f = 1; next } f && NF'
+    printf '%s\n' "$out" | awk '/^END LIST$/ { f = 1; next } f && NF' | while IFS= read -r c; do log "dependency check: $c"; done
     echo "Queue: $(awk 'NF && !/^#/' "$NEXT" | paste -sd ' ')"
     read -rt 60 -p "Starting in 60 s (Enter: now, Ctrl-c: abort and edit $NEXT, then start with --no-deps). " || echo
 }
@@ -233,8 +235,6 @@ Start with --no-deps to skip the check."
 [ "$CHECK_DEPS" = 1 ] && resolve_deps
 [ -n "$(next_item)" ] || die "$NEXT is empty after the dependency check"
 
-echo "Unattended queue (driver), items from $NEXT. Started $(date -Iseconds)" > "$LOCK"
-trap 'rm -f "$LOCK"' EXIT
 [ -s "$REPORT" ] && mv "$REPORT" "$LOGS/queue-report-$(date +%Y%m%d-%H%M%S).md"
 printf '# Queue report %s\n\nItems at start (from %s): %s\n\n' "$(date '+%F %T')" "$NEXT" \
     "$(awk 'NF && !/^#/' "$NEXT" | paste -sd ' ')" > "$REPORT"
