@@ -2,7 +2,7 @@
 
 Template for new AI projects.
 
-Use the skill '/startup' to setup this project for the first time.
+Use the skill `/startup` to setup this project for the first time. It'll go through the information that is required.
 
 ## Workflow
 
