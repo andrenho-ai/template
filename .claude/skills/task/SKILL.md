@@ -10,6 +10,10 @@ Arguments: $ARGUMENTS
 
 If no arguments were given, show a short summary of `TASKS.md` (pending blocks, counts by status, bugs) and ask what to do.
 
+## Model
+
+Check the model: Sonnet or Haiku are fine. Haiku is preferred. If this session runs another one, say so in one line and suggest /model sonnet (or /model haiku); don't block. On Haiku, a hard task (many documents at once, cross-references to rework, wording that needs judgment) waits for Sonnet: say so, ask for /model sonnet, and do not start it until the switch is made.
+
 ## Rules
 
 - `TASKS.md` is only an index: `- [status] ID Title → [task](.claude/tasks/ID.md)`. All detail goes in the task file.
@@ -28,6 +32,10 @@ If no arguments were given, show a short summary of `TASKS.md` (pending blocks, 
 - **Block / unblock:** set `[!]` and write the reason under **Blocked** in the task file, or restore the previous status.
 - **Remove:** remove the line from `TASKS.md` and move the task file to `.claude/archive/tasks/`, adding a line in its **Decisions** saying why it was dropped. The number stays reserved.
 - **Far Future:** tasks there follow the same ID rules.
+
+## Other
+
+- Don't propose or try to do any work besides managing tasks.
 
 ## Finish
 
