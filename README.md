@@ -90,7 +90,7 @@ See `.claude/WORKING_AGREEMENT.md` for the full rules.
 
 `.claude/NEXT.txt` contains one item per line:
 
-* a task ID (`8.10`), or consecutive task IDs that share a plan joined with `+` (`9.2.2+9.2.3`);
+* a task ID (`8.10`), or consecutive task IDs joined with `+` (`9.2.2+9.2.3`) to develop them in the same session;
 * an instruction in double quotes (`"fix the ping timeout"`), developed from the instruction alone;
 * a command such as `/test` or `/handoff`, run as-is.
 
