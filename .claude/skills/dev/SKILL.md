@@ -20,7 +20,7 @@ If $ARGUMENTS starts with `--unattended`, follow the Unattended section below as
 
 Items, separated by spaces (e.g. `/dev 8.10 "fix the ping timeout" 8.12`):
 
-- **A task ID** (e.g. `8.10`): developed from the plan in its task file (`.claude/tasks/<id>.md`). An ID of a task with subtasks means its pending subtasks, in order.
+- **A task ID** (e.g. `8.10`): developed from the plan in its task file (`.claude/tasks/<id>.md`). An ID of a task with subtasks means its pending subtasks, in order. Unattended, a task ID may be followed by `note: <text>` (see below).
 - **Consecutive task IDs joined with `+`** (e.g. `9.2.2+9.2.3`): developed in the same session, in order, each from its own task file, one commit per task. Tasks already done (`[x]`) are skipped, so a partly done item can simply be run again.
 - **`failures`**: fix the failures in `.claude/FAILURE.md` (written by `/test`).
 - **An instruction** (in double quotes, e.g. `"fix the ping timeout in nc"`): developed from the instruction alone, with no task file. The commit message starts with `ad-hoc:`.
@@ -70,14 +70,14 @@ Run the tests related to the task (see the commands in `CLAUDE.md`), and add or 
 
 Then move on to the next task, if any. At the end, give a short summary of what was done and anything the user should know.
 
-## Unattended: `/dev --unattended <item>`
+## Unattended: `/dev --unattended <item> [note: <text>]`
 
-Started by `./unattended.sh`, one non-interactive session (`claude -p`) per item, with nobody at the keyboard, while I sleep. It develops exactly one item under the rules above, with these overrides:
+Started by `./unattended.sh`, one interactive session per item (in its own tmux window, with Remote Control on), with nobody at the keyboard, while I sleep. A `note:` after the item is my instruction for that item: follow it as if I had said it. It develops exactly one item under the rules above, with these overrides:
 
 - **Nobody answers questions.** Never ask and never wait - skip tasks that require an answer.
 - **Skip instead of stopping.** Where the rules say to stop and ask me (design question, change outside the plan, task not planned, ambiguous instruction, tests still failing after your own attempts, failures in `FAILURE.md` that can't be fixed), skip the item: run `git stash push -u -m "queue: <item> skipped"` if the tree has changes, delete `TEST.lock` if you took it, and record the item as SKIPPED. Put the question for me in `.claude/OPEN_QUESTIONS.md`. Never decide a question on my behalf to avoid skipping.
 - **Push errors.** If the pull before pushing conflicts, run `git rebase --abort`, keep the commit local, and report the item as `DONE <hash> (not pushed: pull conflict)`. The work is done; I will resolve the conflict.
-- **Dependencies.** Read `.claude/QUEUE_REPORT.md` first (it only has this run's entries). If the item depends on an item recorded there as SKIPPED (its plan or `TASKS.md` says it builds on it), skip it too, reason "depends on <item>".
+- **Dependencies.** Read `.claude/QUEUE_REPORT.md` first (it only has this run's entries). If the item depends on an item recorded there as SKIPPED or FAILED (its plan or `TASKS.md` says it builds on it), skip it too, reason "depends on <item>".
 - **Locks.** `DEV.lock` belongs to the driver: don't take, check or delete it.
 - **Run slow commands in the foreground.** Run builds and tests (the commands in `CLAUDE.md`) as plain foreground Bash calls (raise the timeout if needed). Don't start them in the background and poll with `until ! pgrep ...; do sleep; done` loops: that wastes up to 10 minutes per wait.
-- **Report**: append to `.claude/QUEUE_REPORT.md` (never committed) one entry: `## <item>`, then a line starting `DONE <hash>` (for `+` items, all hashes, space-separated) or `SKIPPED: <reason>` (for `+` items, also list the tasks that were done, with their hashes), then the tests run and their result, and the decisions made. For a skip, add the exact question for me, the options you see, and the stash name. Write it last: when the session ends, the driver reads it to decide what to do with the item. Just before writing it, notify me: run `scripts/notify-slack.sh` with `*Done*` and the item plus a brief description of what was implemented (not the test results), or `*Skipped*` and the item plus the reason.
+- **Report**: append to `.claude/QUEUE_REPORT.md` (never committed) one entry: `## <item>`, then a line starting `DONE <hash>` (for `+` items, all hashes, space-separated) or `SKIPPED: <reason>` (for `+` items, also list the tasks that were done, with their hashes), then the tests run and their result, and the decisions made. For a skip, add the exact question for me, the options you see, and the stash name. Write it last: the driver takes it as the end of the item, closes the session, and reads it to decide what to do with the item. Just before writing it, notify me: run `scripts/notify-slack.sh` with `*Done*` and the item plus a brief description of what was implemented (not the test results), or `*Skipped*` and the item plus the reason.

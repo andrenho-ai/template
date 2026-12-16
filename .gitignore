@@ -3,3 +3,4 @@
 .claude/QUEUE_REPORT.md
 .claude/DEV.lock
 .claude/TEST.lock
+.claude/slack-webhook

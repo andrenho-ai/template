@@ -2,7 +2,20 @@
 
 Template for new AI projects.
 
-Use the skill `/startup` to set up this project for the first time. It will ask for the information it needs.
+## Quick start
+
+1. Create a new repository from this template: on GitHub, **Use this template → Create a new repository**; or clone it and start a fresh history:
+
+   ```
+   git clone https://github.com/andrenho-ai/template.git my-project
+   cd my-project
+   rm -rf .git && git init && git add -A && git commit -m "Start from template"
+   git remote add origin <your new repository URL> && git push -u origin master
+   ```
+
+2. Open Claude Code in the new repository (on Opus) and run `/startup`. It interviews you and fills in `CLAUDE.md`, `.claude/STATUS.md`, `TASKS.md` and `doc/`.
+3. Optional: set up Slack notifications (put the webhook URL in `SLACK_WEBHOOK_URL` or in `.claude/slack-webhook`), and install tmux for unattended runs.
+4. Add tasks with `/task`, plan them with `/analyze`, and develop them with `/dev` (or queue them for `./unattended.sh`). `/help-dev` lists all the skills.
 
 ## Who edits what
 
@@ -103,34 +116,43 @@ See `.claude/WORKING_AGREEMENT.md` for the full rules.
 
 ## Unattended work
 
-`./unattended.sh` runs work unattended, using the queue in `.claude/NEXT.txt`. This file is local to each machine and is not committed (it is listed in `.gitignore`). The script holds `.claude/DEV.lock` for the whole run, and refuses to start if the lock is already held.
+`./unattended.sh` runs work unattended, using the queue in `.claude/NEXT.txt`. Run it inside tmux:
 
-`.claude/NEXT.txt` contains one item per line:
+```
+tmux new -s queue ./unattended.sh
+```
 
-* a task ID (`8.10`), or consecutive task IDs joined with `+` (`9.2.2+9.2.3`) to develop them in the same session;
+Each item runs in its own interactive Claude session, in its own tmux window, with Remote Control on (named `queue <n>: <item>`), so it can be followed in the Claude app. The script refuses to start if the working tree is dirty or `.claude/DEV.lock` is held; it holds the lock for the whole run.
+
+`.claude/NEXT.txt` is local to each machine and not committed (it is listed in `.gitignore`). It contains one item per line:
+
+* a task ID (`8.10`), or consecutive task IDs joined with `+` (`9.2.2+9.2.3`) to develop them in the same session; optionally followed by a note, which the session gets as the user's instruction for that item (`9.11 keep the old API too`);
 * `failures`, to fix the failures in `.claude/FAILURE.md`;
 * an instruction (`fix the ping timeout`, with or without double quotes), developed from the instruction alone;
 * a command such as `/test` or `/handoff`, run as-is.
 
-Task IDs, `failures` and instructions run as `/dev --unattended <item>`, each in a fresh session. Lines starting with `#` are ignored as comments (comments must be on their own line), and when the script reaches a line with `stop`, it does not continue past it. The file is re-read before every item, so it can be edited while a task is running.
+Task IDs, `failures` and instructions run as `/dev --unattended <item> [note: <text>]`, each in a fresh session. Lines starting with `#` are ignored as comments (comments must be on their own line), and when the script reaches a line with `stop`, it does not continue past it. The file is re-read before every item, so it can be edited and reordered while a task is running.
+
+Before starting, a short Claude call adds the missing dependencies of the queued tasks to `NEXT.txt` (read from the task files: "after X", "needs X", ...), in order, shows the changes and waits a minute. Start with `--no-deps` to skip that.
 
 Nobody answers questions during an unattended run, so **items are skipped instead of stopping the run**:
 
 * A task ID that is not planned (`[p]`) is skipped before starting Claude: `/analyze` is an interactive interview and cannot run unattended. For a task with subtasks, its pending subtasks must be planned. Tasks already done are removed from the queue.
-* Inside `/dev`, anything that would need the user (a design question, a change outside the plan, tests still failing, ...) makes Claude stash its changes, write the question in `.claude/OPEN_QUESTIONS.md`, and skip the item. Items that depend on a skipped item are skipped too.
+* Inside `/dev`, anything that would need the user (a design question, a change outside the plan, tests still failing, ...) makes Claude stash its changes, write the question in `.claude/OPEN_QUESTIONS.md`, and skip the item. Items that depend on a skipped or failed item are skipped too.
 * If pushing fails because of a conflict, the commit is kept locally and the item counts as done; the user resolves the conflict.
+* When the usage limit is hit, the script sleeps until it resets and resumes the session. Other errors are retried (up to 3 times, 5 minutes apart); an item still running after 4 hours fails. Leftover changes of a session that died are stashed, so the next item starts clean.
 
-Claude appends an entry for each item to `.claude/QUEUE_REPORT.md` (not committed). The report is started fresh on every run; the previous one is moved to `.claude/logs/`. Each entry has `DONE <hash>` or `SKIPPED: <reason>`, the tests run, decisions and open questions; for a skip, the exact question for the user and the stash name. Items reported as `DONE` (or commands that succeed) are removed from the queue; skipped items stay in it.
+Claude appends an entry for each item to `.claude/QUEUE_REPORT.md` (not committed): `DONE <hash>` or `SKIPPED: <reason>`, the tests run and the decisions made; for a skip, the exact question for the user and the stash name. The script adds `FAILED` entries for items that errored or timed out. The report is started fresh on every run; the previous one is moved to `.claude/logs/`, next to the script's log (`driver.log`). Items reported as `DONE` (and commands) are removed from the queue; skipped and failed items stay in it.
 
-Notifications are sent through `scripts/notify-slack.sh`: `/dev` sends one when it completes (or skips) an item, with a brief description of what was implemented, and `/test` sends one with the test result. The script also notifies when it skips an item itself (task not planned, or no report from Claude).
+Models: each task runs on the model recommended in its plan (the strongest one for `+` items and tasks with subtasks); `failures` and instructions on Sonnet; `/test` on Haiku; other commands on Sonnet. `--model <name>` overrides the model of every item.
 
-Each run is logged to `.claude/logs/` (not committed). By default Claude runs with `--permission-mode auto`; set `CLAUDE_FLAGS` to change it.
+Notifications go to Slack through `scripts/notify-slack.sh` (the webhook URL is `SLACK_WEBHOOK_URL`, or the first line of `.claude/slack-webhook`, which is not committed): `/dev` sends one when it completes or skips an item, with a brief description of what was implemented; `/test` sends one with the test result; the script sends one for each item it skips or that fails, and a summary at the end of the run.
 
 Example:
 
 ```
 # tonight
-3.1
+3.1 keep the old API too
 # 3.2.1 is not planned yet ([ ]): it will be skipped, and the user notified
 3.2.1
 9.2.2+9.2.3
@@ -155,10 +177,12 @@ stop
 * `.claude/DEV.lock`, `.claude/TEST.lock` - locks for development and test runs; not committed
 * `.claude/WORKING_AGREEMENT.md` - the user's principles on how to design and implement the work, the same for every project
 * `.claude/modules/` - short notes on each module for Claude: gotchas, invariants, and anything missing from `doc/`. It does not repeat what `doc/` already covers.
-* `.claude/logs/` - logs of unattended runs; not committed
+* `.claude/logs/` - logs of unattended runs (`driver.log`) and previous queue reports; not committed
+* `.claude/slack-webhook` - the Slack webhook URL, if not in `SLACK_WEBHOOK_URL`; not committed
 * `.claude/archive/` - archived information that Claude no longer uses in daily tasks, including old Done tasks
 * `.claude/skills/` - the skills described above
 * `scripts/notify-slack.sh` - sends notifications to Slack
+* `unattended.sh` - the unattended queue driver (see above)
 
 Claude can create other files in the `.claude/` directory that are not in this list.
 

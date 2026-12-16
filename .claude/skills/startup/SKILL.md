@@ -25,7 +25,7 @@ Ask one question at a time, each with a short background; group small related qu
 2. Language, framework and main libraries.
 3. Commands to build, run, run the full test suite, and run the tests of a single module/file. Offer to propose them if the project is new.
 4. Project-specific rules that are not in `.claude/WORKING_AGREEMENT.md` (e.g. coding conventions of the stack). The working agreement itself is the user's and is the same for every project: never change it here.
-5. Whether Slack notifications are set up (`SLACK_WEBHOOK_URL` in the environment, used by `scripts/notify-slack.sh`).
+5. Whether Slack notifications are set up (`SLACK_WEBHOOK_URL` in the environment, or the URL in `.claude/slack-webhook`, used by `scripts/notify-slack.sh`; test it with `scripts/notify-slack.sh "test"`), and whether tmux is installed (needed by `./unattended.sh`).
 6. Initial blocks (superfeatures) and tasks, if the user already has them in mind.
 7. Whether to replace this template's `README.md` with a project README (keeping the workflow section, or moving it to `doc/`).
 
